@@ -1,5 +1,5 @@
 {
-  "refreshed_at": "2026-12-04T10:09:59.621Z",
+  "refreshed_at": "2026-12-04T20:35:04.009Z",
   "last_npm_publish": {
     "version": "0.6.6",
     "at": "2026-11-07T20:03:21.387Z"
@@ -9,6 +9,6 @@
     "402/main": "6b8ddbe0f794a3a46aebe4f254ba42f41d5061b5",
     "402/latest": "8ea5ed5bab7165d1ef8ca2612a88582bf2b1ac94"
   },
-  "test262": "44cb9212bee64bec2775f53af2c988662818eb66",
+  "test262": "b0f0d0972a66d8d35665c16edba725889faef15b",
   "proposals": "0c5d5af93e5bca87f4fb930aa47fb781a3248368"
 }
