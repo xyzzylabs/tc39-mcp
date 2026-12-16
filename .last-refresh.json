@@ -1,14 +1,14 @@
 {
-  "refreshed_at": "2026-12-16T15:13:44.378Z",
+  "refreshed_at": "2026-12-16T22:58:03.346Z",
   "last_npm_publish": {
     "version": "0.6.7",
     "at": "2026-12-07T21:36:52.269Z"
   },
   "specs": {
-    "262/main": "7cff4afe1dd8ee44d877de8dd7e6853f71cf1fd1",
+    "262/main": "25bffa538266b6b9a1b92d5f843f9fc98c7d79e2",
     "402/main": "c8063792b86cbf551cfa1752efdad5fa3d68e6b9",
     "402/latest": "8ea5ed5bab7165d1ef8ca2612a88582bf2b1ac94"
   },
-  "test262": "61dc4de40b466df629a796773055b825e7a9e8fe",
+  "test262": "ddd050c88f2cf8dbc1a0278633a9af1eb5d0bb6d",
   "proposals": "442c38c9d02aafadd1e2cb43416c777427adf121"
 }
