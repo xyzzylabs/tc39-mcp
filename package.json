@@ -40,6 +40,7 @@
     "build-proposals-index": "tsx src/index/build_proposals.ts",
     "mcp": "tsx src/mcp/server.ts",
     "test": "vitest run --testTimeout=30000",
+    "validate:plugin": "node scripts/validate-plugin.mjs",
     "docs:data": "tsx src/docs/build_data.ts",
     "docs:dev": "npm run docs:data && vitepress dev docs",
     "docs:build": "npm run docs:data && vitepress build docs",

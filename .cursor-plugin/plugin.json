@@ -1,0 +1,26 @@
+{
+  "name": "tc39-mcp",
+  "displayName": "TC39 Specs (unofficial)",
+  "version": "0.6.7",
+  "description": "Unofficial read-only MCP access to the TC39 specs (ECMA-262 + ECMA-402): SHA-pinned clauses, AOID-aware search, cross-references, edition diffs, test262, and proposals. Not affiliated with Ecma International or TC39.",
+  "author": {
+    "name": "Sergey Rubanov",
+    "email": "chi187@gmail.com"
+  },
+  "homepage": "https://mcp.xyzzylabs.ai/tc39",
+  "repository": "https://github.com/xyzzylabs/tc39-mcp",
+  "license": "MIT",
+  "keywords": [
+    "ecmascript",
+    "ecma262",
+    "ecma402",
+    "tc39",
+    "javascript",
+    "specification",
+    "mcp",
+    "intl",
+    "test262"
+  ],
+  "logo": "assets/logo.svg",
+  "mcpServers": "./mcp.json"
+}
