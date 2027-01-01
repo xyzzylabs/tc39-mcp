@@ -10,6 +10,8 @@
 // hits from memory. Cloudflare recycles isolates eventually, so the
 // cache is best-effort, not a leak.
 
+import type { MeetingNotesBySlug } from "../../src/index/proposals_filter.js";
+
 export interface R2Env {
   SPECS: R2Bucket;
   /** Cloudflare's built-in per-Worker rate limiter — IP-bucketed at
@@ -161,6 +163,7 @@ export interface ProposalsIndexFile {
   proposals_sha: string;
   generated_at: string;
   proposals: unknown[];
+  meeting_notes?: MeetingNotesBySlug;
 }
 
 // ─── per-isolate caches ────────────────────────────────────────────

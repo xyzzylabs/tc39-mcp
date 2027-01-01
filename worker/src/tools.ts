@@ -39,6 +39,7 @@ import {
 } from "../../src/spec/search.js";
 import {
   filterProposals,
+  findProposal,
   type FilterableProposal,
 } from "../../src/index/proposals_filter.js";
 import {
@@ -362,12 +363,11 @@ export async function proposalGet(
   if (!idx) {
     return { source: "none", proposal: null, hint: "Proposals index not present in R2." };
   }
-  const ps = idx.proposals as FilterableProposal[];
-  const bySlug = ps.find((p) => p.slug === args.name);
-  if (bySlug) return { source: "index", proposals_sha: idx.proposals_sha, proposal: bySlug };
-  const lc = args.name.toLowerCase();
-  const byName = ps.find((p) => p.name.toLowerCase() === lc);
-  return { source: "index", proposals_sha: idx.proposals_sha, proposal: byName ?? null };
+  const proposal = findProposal(
+    { proposals: idx.proposals as FilterableProposal[], meeting_notes: idx.meeting_notes },
+    args.name,
+  );
+  return { source: "index", proposals_sha: idx.proposals_sha, proposal };
 }
 
 // ─── spec.grammar ─────────────────────────────────────────────────

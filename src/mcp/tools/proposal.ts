@@ -16,12 +16,19 @@
 import { z } from "zod";
 import { loadSnapshot } from "../../data/loader.js";
 import { SPEC_VALUES } from "../../editions.js";
-import { filterProposals } from "../../index/proposals_filter.js";
-import type { ProposalEntry } from "../../index/proposals_parser.js";
+import {
+  filterProposals,
+  findProposal,
+  type MeetingNotesBySlug,
+} from "../../index/proposals_filter.js";
+import type { ProposalEntry, ProposalMeetingNote } from "../../index/proposals_parser.js";
 
 // Re-export so historical callers can keep importing `ProposalEntry`
 // from this module.
-export type { ProposalEntry };
+export type { ProposalEntry, ProposalMeetingNote };
+
+/** A `proposal.list` row: a proposal without its meeting notes. */
+export type ProposalRow = Omit<ProposalEntry, "meeting_notes">;
 
 // ─── shared index loader ───────────────────────────────────────────
 
@@ -29,7 +36,9 @@ interface IndexFile {
   version: number;
   proposals_sha: string;
   generated_at: string;
-  proposals: ProposalEntry[];
+  proposals: ProposalRow[];
+  /** Absent from indexes built before meeting notes were captured. */
+  meeting_notes?: MeetingNotesBySlug;
 }
 
 let cache: IndexFile | null = null;
@@ -72,7 +81,7 @@ export const proposalListSchema = {
     .string()
     .optional()
     .describe(
-      "Filter to one stage: '0', '1', '2', '2.7', '3', 'finished', 'inactive', or 'active' (anything in the active README — stages 2/2.7/3).",
+      "Filter to one stage: '0', '1', '2', '2.7', '3', 'finished', 'inactive', or 'active' (stages 2, 2.7 and 3 together).",
     ),
   champion: z
     .string()
@@ -119,8 +128,9 @@ export interface ProposalListResult {
   proposals_sha?: string;
   /** Total proposals matching the filters before `limit` truncation. */
   total: number;
-  /** Proposals matching the filters, capped at `limit`. */
-  proposals: ProposalEntry[];
+  /** Proposals matching the filters, capped at `limit`. Rows omit
+   *  `meeting_notes`; call `proposal.get` for those. */
+  proposals: ProposalRow[];
   /** Human-readable setup hint, set only when `source: "none"`. */
   hint?: string;
 }
@@ -190,20 +200,9 @@ export async function proposalGet(args: { name: string }): Promise<ProposalGetRe
   if (!idx) {
     return { source: "none", proposal: null, hint: NO_INDEX_HINT };
   }
-  // Slug-exact wins; fall back to case-insensitive name match.
-  const bySlug = idx.proposals.find((p) => p.slug === args.name);
-  if (bySlug) {
-    return {
-      source: "index",
-      proposals_sha: idx.proposals_sha,
-      proposal: bySlug,
-    };
-  }
-  const lc = args.name.toLowerCase();
-  const byName = idx.proposals.find((p) => p.name.toLowerCase() === lc);
   return {
     source: "index",
     proposals_sha: idx.proposals_sha,
-    proposal: byName ?? null,
+    proposal: findProposal(idx, args.name),
   };
 }

@@ -37,6 +37,7 @@ import {
   parseProposalsMarkdown,
   type ProposalEntry,
 } from "./proposals_parser.js";
+import { splitMeetingNotes, type MeetingNotesBySlug } from "./proposals_filter.js";
 import type { Spec } from "../editions.js";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
@@ -56,7 +57,8 @@ interface IndexFile {
   version: number;
   proposals_sha: string;
   generated_at: string;
-  proposals: ProposalEntry[];
+  proposals: Omit<ProposalEntry, "meeting_notes">[];
+  meeting_notes: MeetingNotesBySlug;
 }
 
 /** Source files + their default stage labels + the spec they belong
@@ -105,7 +107,7 @@ const payload: IndexFile = {
   version: 2,
   proposals_sha: sha,
   generated_at: new Date().toISOString(),
-  proposals,
+  ...splitMeetingNotes(proposals),
 };
 writeFileSync(OUT, JSON.stringify(payload, null, 2));
 const ms = Math.round(performance.now() - t0);

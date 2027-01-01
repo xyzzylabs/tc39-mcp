@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   buildSlugMap,
   cellText,
+  parseMeetingNotes,
   parseProposalsMarkdown,
   splitPeople,
 } from "./proposals_parser.js";
@@ -158,5 +159,70 @@ describe("parseProposalsMarkdown", () => {
     // table; no rogue rows past it. The 3 expected rows + zero stragglers.
     const rows = parseProposalsMarkdown(sample, "README.md", "active", "262");
     expect(rows.length).toBe(3);
+  });
+});
+
+describe("parseMeetingNotes", () => {
+  const slugs = new Map([["x-notes", "https://github.com/tc39/notes/blob/HEAD/x.md"]]);
+
+  it("keeps a meeting whose notes aren't published, without a url", () => {
+    const cell =
+      "<sub>&nbsp;-2026&#8209;09<br />&nbsp;-[2025&#8209;07][x-notes]</sub>";
+    expect(parseMeetingNotes(cell, slugs)).toEqual([
+      { date: "2026-09" },
+      { date: "2025-07", url: "https://github.com/tc39/notes/blob/HEAD/x.md" },
+    ]);
+  });
+
+  it("keeps every link when one meeting has several", () => {
+    const two = new Map([["a", "https://example.com/a"], ["b", "https://example.com/b"]]);
+    expect(parseMeetingNotes("-[2020-11][a] [[2]][b]", two)).toEqual([
+      { date: "2020-11", url: "https://example.com/a" },
+      { date: "2020-11", url: "https://example.com/b" },
+    ]);
+  });
+
+  it("omits the url when the reference doesn't resolve", () => {
+    expect(parseMeetingNotes("-[2025-07][missing]", slugs)).toEqual([{ date: "2025-07" }]);
+  });
+
+  it("returns [] for an empty cell", () => {
+    expect(parseMeetingNotes(" ", slugs)).toEqual([]);
+  });
+});
+
+describe("parseProposalsMarkdown — stage-specific columns", () => {
+  it("reads edition and meeting notes from the finished table", () => {
+    const text = `
+| Proposal | Author | Champion(s) | <sub>Meeting Notes</sub> | Expected Publication Year |
+| --- | --- | --- | --- | --- |
+| [Temporal][temporal] | A | B | <sub>&nbsp;-[2025&#8209;09][t-notes]</sub> | 2027 |
+| [No Year][noyear] | A | B | <sub>&nbsp;-[2025&#8209;09][t-notes]</sub> |
+
+[temporal]: https://example.com/temporal
+[noyear]: https://example.com/noyear
+[t-notes]: https://example.com/notes
+`;
+    const [temporal, noYear] = parseProposalsMarkdown(text, "finished.md", "finished", "262");
+    expect(temporal!.edition).toBe("es2027");
+    expect(temporal!.meeting_notes).toEqual([
+      { date: "2025-09", url: "https://example.com/notes" },
+    ]);
+    expect(temporal).not.toHaveProperty("rationale");
+    expect(noYear).not.toHaveProperty("edition");
+  });
+
+  it("reads the rationale from the inactive table as plain text", () => {
+    const text = `
+| Proposal | Champion | Rationale | Meeting Notes |
+| --- | --- | --- | --- |
+| [Old][old] | A | Subsumed: see [Array#at](https://example.com/at) and [X][x], now \`y()\` | -[2016-01][n] |
+
+[old]: https://example.com/old
+[x]: https://example.com/x
+`;
+    const [row] = parseProposalsMarkdown(text, "inactive.md", "inactive", "262");
+    expect(row!.rationale).toBe("Subsumed: see Array#at and X, now `y()`");
+    expect(row!.champions).toEqual(["A"]);
   });
 });

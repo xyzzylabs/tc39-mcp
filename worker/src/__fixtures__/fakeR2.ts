@@ -231,7 +231,8 @@ export function fakeTest262IndexJson(opts: {
 /** Build a syntactically-valid proposals index JSON string. */
 export function fakeProposalsIndexJson(opts: {
   sha: string;
-  proposals?: { slug: string; name: string; stage: string; champions?: string[] }[];
+  proposals?: { slug: string; name: string; stage: string; spec?: string; champions?: string[] }[];
+  meeting_notes?: Record<string, { date: string; url?: string }[]>;
   generatedAt?: string;
 }): string {
   return JSON.stringify({
@@ -242,9 +243,11 @@ export function fakeProposalsIndexJson(opts: {
       slug: p.slug,
       name: p.name,
       stage: p.stage,
+      spec: p.spec,
       authors: [],
       champions: p.champions ?? [],
       source_file: "README.md",
     })),
+    meeting_notes: opts.meeting_notes,
   });
 }

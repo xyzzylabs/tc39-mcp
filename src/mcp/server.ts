@@ -364,7 +364,7 @@ server.registerTool(
   {
     title: "List TC39 proposals",
     description:
-      "List TC39 proposals from a parsed proposals index sourced via the loader chain (local cache → hosted Worker → bundled fallback); the index is fetched on first use and cached locally. Filter by `stage` ('0'|'1'|'2'|'2.7'|'3'|'finished'|'inactive'|'active'), `champion` (substring), or `contains` (name/slug substring). Returns lightweight rows; follow up with `proposal.get`. No auth, no subprocess.",
+      "List TC39 proposals from a parsed proposals index sourced via the loader chain (local cache → hosted Worker → bundled fallback); the index is fetched on first use and cached locally. Filter by `stage` ('0'|'1'|'2'|'2.7'|'3'|'finished'|'inactive', or 'active' for stages 2, 2.7 and 3 together), `champion` (substring), or `contains` (name/slug substring). Returns lightweight rows; follow up with `proposal.get` for meeting notes. No auth, no subprocess.",
     inputSchema: proposalListSchema,
     annotations: { readOnlyHint: true },
   },
@@ -379,7 +379,7 @@ server.registerTool(
   {
     title: "Get TC39 proposal",
     description:
-      "Fetch one TC39 proposal by slug (exact) or name (case-insensitive). Returns { slug, name, stage, authors, champions, url, test262_flag, source_file }. Slug is canonical — use what proposal.list returns directly.",
+      "Fetch one TC39 proposal by slug (exact) or name (case-insensitive). Returns { slug, name, stage, spec, authors, champions, url, test262_flag, source_file }, plus `edition` (e.g. 'es2027') for finished proposals, `rationale` for inactive ones, and `meeting_notes` ({ date, url? } per committee discussion; no url until the notes are published). Slug is canonical — use what proposal.list returns directly.",
     inputSchema: proposalGetSchema,
     annotations: { readOnlyHint: true },
   },

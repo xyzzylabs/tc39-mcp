@@ -2,7 +2,16 @@
 // separate from `build_proposals.ts` (the CLI script) so tests can
 // import without triggering the index build's filesystem side effects.
 
-import type { Spec } from "../editions.js";
+import type { Spec } from "../spec/catalog.js";
+
+/** One committee discussion listed in a proposal's "Meeting Notes" cell. */
+export interface ProposalMeetingNote {
+  /** Meeting date as the source lists it, normally `YYYY-MM`. */
+  date: string;
+  /** Link to the notes. Absent when the source lists the meeting without
+   *  a link, which is usual for recent ones whose notes aren't out yet. */
+  url?: string;
+}
 
 export interface ProposalEntry {
   /** Markdown link slug — the canonical id. */
@@ -22,6 +31,14 @@ export interface ProposalEntry {
   authors: string[];
   champions: string[];
   test262_flag?: string;
+  /** Edition a finished proposal is expected to ship in, e.g. `es2027`,
+   *  from the source's "Expected Publication Year" column. */
+  edition?: string;
+  /** Why an inactive proposal stopped, e.g. `Withdrawn: …`, as plain text. */
+  rationale?: string;
+  /** Meetings where the proposal was discussed, in source order (newest
+   *  first). Returned by `proposal.get`; `proposal.list` omits it. */
+  meeting_notes?: ProposalMeetingNote[];
   /** Which file the row was harvested from. */
   source_file: string;
 }
@@ -46,7 +63,7 @@ export function cellText(cell: string): string {
   return cell
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/&nbsp;/g, " ")
-    .replace(/&#8209;/g, "-")
+    .replace(/&?#8209;/g, "-") // the source sometimes drops the "&"
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -58,6 +75,32 @@ export function splitPeople(cell: string): string[] {
     .flatMap((s) => s.split(/,(?![^<>]*>)/))
     .map((s) => s.replace(/<sub>|<\/sub>/g, "").trim())
     .filter((s) => s.length > 0);
+}
+
+/** Replace markdown links (`[text][ref]`, `[text](url)`) with their text. */
+function unlink(cell: string): string {
+  return cell.replace(/\[([^\]]+)\](?:\[[^\]]*\]|\([^)]*\))/g, "$1");
+}
+
+/** Parse a "Meeting Notes" cell: `<br />`-separated items, each either
+ *  `-[2025-09][ref]` or, before the notes are published, a bare `-2025-09`.
+ *  An item can link further days of the same meeting (`[2020-11][a] [[2]][b]`);
+ *  each link becomes its own entry. */
+export function parseMeetingNotes(
+  cell: string,
+  slugs: Map<string, string>,
+): ProposalMeetingNote[] {
+  const out: ProposalMeetingNote[] = [];
+  for (const item of cell.split(/<br\s*\/?>/gi)) {
+    const date = /\d{4}-\d{2}(?:-\d{2})?/.exec(cellText(unlink(item)))?.[0];
+    if (!date) continue;
+    const urls = [...item.matchAll(/\]\[([^\]]+)\]/g)]
+      .map((m) => slugs.get(m[1]!))
+      .filter((url) => url !== undefined);
+    if (urls.length === 0) out.push({ date });
+    for (const url of urls) out.push({ date, url });
+  }
+  return out;
 }
 
 /** Parse one source markdown file's text into ProposalEntry rows.
@@ -139,6 +182,15 @@ export function parseProposalsMarkdown(
         else if (col.includes("test262")) {
           const t = cellText(value);
           if (t) entry.test262_flag = t;
+        } else if (col.includes("publication year")) {
+          const year = /^\d{4}$/.exec(cellText(value))?.[0];
+          if (year) entry.edition = `es${year}`;
+        } else if (col.includes("rationale")) {
+          const t = cellText(unlink(value));
+          if (t) entry.rationale = t;
+        } else if (col.includes("meeting notes")) {
+          const notes = parseMeetingNotes(value, slugs);
+          if (notes.length > 0) entry.meeting_notes = notes;
         }
       }
       rows.push(entry);

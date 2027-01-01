@@ -537,6 +537,42 @@ describe("proposalList", () => {
 
 // ─── proposalGet ──────────────────────────────────────────────────
 
+describe("proposal meeting notes and the active filter", () => {
+  const env = (meeting_notes?: Record<string, { date: string }[]>) => ({
+    SPECS: createFakeR2({
+      contents: {
+        "proposals-index.json": fakeProposalsIndexJson({
+          sha: "x",
+          proposals: [
+            { slug: "a", name: "A", stage: "2.7", spec: "262" },
+            { slug: "b", name: "B", stage: "1", spec: "262" },
+          ],
+          meeting_notes,
+        }),
+      },
+    }),
+  });
+
+  it("lists active proposals", async () => {
+    const r = await proposalList(env(), { stage: "active" });
+    expect(r.proposals.map((p) => p.slug)).toEqual(["a"]);
+  });
+
+  it("returns meeting notes from proposal.get but not proposal.list", async () => {
+    const e = env({ "262:a": [{ date: "2025-09" }] });
+    expect((await proposalGet(e, { name: "a" })).proposal).toHaveProperty("meeting_notes", [
+      { date: "2025-09" },
+    ]);
+    expect((await proposalList(e, {})).proposals[0]).not.toHaveProperty("meeting_notes");
+  });
+
+  it("still serves an index built before meeting notes were captured", async () => {
+    const r = await proposalGet(env(), { name: "a" });
+    expect(r.proposal).toMatchObject({ slug: "a" });
+    expect(r.proposal).not.toHaveProperty("meeting_notes");
+  });
+});
+
 describe("proposalGet", () => {
   it("returns hint when the index isn't in R2", async () => {
     const env = { SPECS: createFakeR2() };

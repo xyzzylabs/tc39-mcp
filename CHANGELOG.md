@@ -36,11 +36,23 @@ To see which SHA a given published version is pinned to:
   + `assets/logo.svg` + `skills/tc39-spec/SKILL.md` make the repo
   installable as a plugin. Developer `.mcp.json` stays as local stdio
   (`npm run mcp`) for contributors.
+- **Proposals carry their edition, rationale and meeting notes.**
+  `proposal.get` and `proposal.list` return `edition` (e.g. `es2027`) for
+  finished proposals and `rationale` for inactive ones. `proposal.get` also
+  returns `meeting_notes`: each committee discussion's date, with a link
+  once the notes are published. All three come from tc39/proposals tables
+  the index already read.
 
 ### Changed
 
 - **`server.json` version** brought in line with the current npm
   release (`0.6.7`).
+
+### Fixed
+
+- **`proposal.list` with `stage: "active"` returned nothing.** It was
+  compared literally against each row's stage, and no row is labeled
+  `active`. It now selects stages 2, 2.7 and 3, as documented.
 
 ## [0.6.4] — 2026-10-07
 

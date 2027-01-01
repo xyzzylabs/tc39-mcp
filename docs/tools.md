@@ -581,7 +581,7 @@ Returns `Test262GetResult`.
 
 ## `proposal.list`
 
-List TC39 proposals from a parsed proposals index sourced via the loader chain (local cache → hosted Worker → bundled fallback); the index is fetched on first use and cached locally. Filter by `stage` ('0'|'1'|'2'|'2.7'|'3'|'finished'|'inactive'|'active'), `champion` (substring), or `contains` (name/slug substring). Returns lightweight rows; follow up with `proposal.get`. No auth, no subprocess.
+List TC39 proposals from a parsed proposals index sourced via the loader chain (local cache → hosted Worker → bundled fallback); the index is fetched on first use and cached locally. Filter by `stage` ('0'|'1'|'2'|'2.7'|'3'|'finished'|'inactive', or 'active' for stages 2, 2.7 and 3 together), `champion` (substring), or `contains` (name/slug substring). Returns lightweight rows; follow up with `proposal.get` for meeting notes. No auth, no subprocess.
 
 **Availability:** hosted Worker + local stdio.
 
@@ -596,7 +596,7 @@ List TC39 proposals from a parsed proposals index sourced via the loader chain (
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `spec` | `"262"` \| `"402"` (optional) | — | Filter to one spec's proposals: '262' (core language) or '402' (Intl). tc39/proposals tracks the two in parallel — omit to list both. |
-| `stage` | string (optional) | — | Filter to one stage: '0', '1', '2', '2.7', '3', 'finished', 'inactive', or 'active' (anything in the active README — stages 2/2.7/3). |
+| `stage` | string (optional) | — | Filter to one stage: '0', '1', '2', '2.7', '3', 'finished', 'inactive', or 'active' (stages 2, 2.7 and 3 together). |
 | `champion` | string (optional) | — | Case-insensitive substring filter on the champion list. |
 | `contains` | string (optional) | — | Case-insensitive substring filter applied to the proposal name + slug. |
 | `limit` | number (int, 1–500) | 100 | Max proposals returned from the filtered set. |
@@ -612,12 +612,12 @@ Returns `ProposalListResult`.
 | `source` | `"index" \| "none"` | `index` when the proposals index was loaded; `none` when it hasn't been built — see `hint` for the build command. |
 | `proposals_sha` | `string` (optional) | SHA of the vendored `tc39/proposals` checkout that produced this index. Absent when `source: "none"`. |
 | `total` | `number` | Total proposals matching the filters before `limit` truncation. |
-| `proposals` | `ProposalEntry[]` | Proposals matching the filters, capped at `limit`. |
+| `proposals` | `ProposalRow[]` | Proposals matching the filters, capped at `limit`. Rows omit `meeting_notes`; call `proposal.get` for those. |
 | `hint` | `string` (optional) | Human-readable setup hint, set only when `source: "none"`. |
 
 ## `proposal.get`
 
-Fetch one TC39 proposal by slug (exact) or name (case-insensitive). Returns { slug, name, stage, authors, champions, url, test262_flag, source_file }. Slug is canonical — use what proposal.list returns directly.
+Fetch one TC39 proposal by slug (exact) or name (case-insensitive). Returns { slug, name, stage, spec, authors, champions, url, test262_flag, source_file }, plus `edition` (e.g. 'es2027') for finished proposals, `rationale` for inactive ones, and `meeting_notes` ({ date, url? } per committee discussion; no url until the notes are published). Slug is canonical — use what proposal.list returns directly.
 
 **Availability:** hosted Worker + local stdio.
 

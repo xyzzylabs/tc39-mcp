@@ -24,6 +24,14 @@ describe("proposalList", () => {
     }
   });
 
+  it("every documented stage filter matches something", async () => {
+    for (const stage of ["0", "1", "2", "2.7", "3", "finished", "inactive", "active"]) {
+      const r = await proposalList({ stage, limit: 500 });
+      if (r.source === "none") return;
+      expect(r.total, `stage ${stage}`).toBeGreaterThan(0);
+    }
+  });
+
   it("stage filter narrows results", async () => {
     const r = await proposalList({ stage: "3", limit: 500 });
     if (r.source === "none") return;
