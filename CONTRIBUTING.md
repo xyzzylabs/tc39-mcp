@@ -118,8 +118,8 @@ sync with `origin/main` and that section is non-empty. It then:
 
 1. Retitles `[Unreleased]` to `[X.Y.Z] — YYYY-MM-DD` and leaves a fresh
    empty `[Unreleased]` above it for the next change.
-2. Bumps the version in `package.json`, `package-lock.json` and
-   `server.json`.
+2. Bumps the version in `package.json`, `package-lock.json`,
+   `server.json` and `.cursor-plugin/plugin.json`.
 3. Commits `release: vX.Y.Z`, creates a lightweight tag and pushes the
    commit, then the tag.
 

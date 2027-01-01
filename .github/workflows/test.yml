@@ -51,6 +51,11 @@ jobs:
         # already warm if anything later wants node_modules.
         run: npm audit signatures
 
+      - name: Validate plugin packaging
+        # Structural check of the marketplace plugin files, including that
+        # .cursor-plugin/plugin.json's version matches package.json.
+        run: npm run validate:plugin
+
       - name: Type-check
         run: npm run typecheck
 

@@ -223,11 +223,17 @@ jobs:
       - name: Bump PATCH version (only when re-baking the bundle)
         # The decider already wrote the sentinel (incl. the advanced
         # last_npm_publish); this just bumps package.json + the lockfile
-        # to the version it chose, so the commit + tag below match.
+        # to the version it chose, so the commit + tag below match. The
+        # marketplace plugin manifest carries its own version and is read
+        # straight from the repository — nothing re-syncs it at publish
+        # time the way release.yml does for server.json — so it moves here.
         if: steps.decide.outputs.needs_refresh == 'true' && steps.decide.outputs.should_publish == 'true'
         env:
           NEXT_VERSION: ${{ steps.decide.outputs.next_version }}
-        run: npm version "$NEXT_VERSION" --no-git-tag-version --no-commit-hooks
+        run: |
+          npm version "$NEXT_VERSION" --no-git-tag-version --no-commit-hooks
+          jq --arg v "$NEXT_VERSION" '.version = $v' .cursor-plugin/plugin.json > plugin.tmp \
+            && mv plugin.tmp .cursor-plugin/plugin.json
 
       - name: Configure git
         if: steps.decide.outputs.needs_refresh == 'true'
@@ -246,7 +252,7 @@ jobs:
           NEXT_VERSION: ${{ steps.decide.outputs.next_version }}
         run: |
           if [ "$SHOULD_PUBLISH" = "true" ]; then
-            git add package.json package-lock.json .last-refresh.json
+            git add package.json package-lock.json .last-refresh.json .cursor-plugin/plugin.json
             git commit -m "refresh: v$NEXT_VERSION (monthly data bundle)"
             git tag "v$NEXT_VERSION"
             git push origin HEAD:main

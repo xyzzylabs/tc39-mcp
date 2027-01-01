@@ -74,6 +74,12 @@ if (manifest) {
   if (!Array.isArray(manifest.keywords) || manifest.keywords.length === 0) {
     err('plugin.json missing "keywords"');
   }
+  // The manifest version is what the marketplace lists, and nothing
+  // re-syncs it at publish time, so it must track package.json exactly.
+  const pkg = await readJson(path.join(root, "package.json"), "package.json");
+  if (pkg?.version && manifest.version && manifest.version !== pkg.version) {
+    err(`plugin.json version ${manifest.version} != package.json version ${pkg.version}`);
+  }
   if (manifest.logo && !(await exists(path.join(root, manifest.logo)))) {
     err(`logo path missing: ${manifest.logo}`);
   }

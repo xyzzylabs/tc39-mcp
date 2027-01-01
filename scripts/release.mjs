@@ -18,7 +18,8 @@
 //      empty `[Unreleased]` above it, so the next change has a home
 //      without anyone remembering to add the heading.
 //   4. Bump the version in package.json + package-lock.json (through
-//      `npm version --no-git-tag-version`) and both fields in server.json.
+//      `npm version --no-git-tag-version`), both fields in server.json, and
+//      the marketplace plugin manifest (.cursor-plugin/plugin.json).
 //   5. Commit `release: vX.Y.Z`, create a lightweight tag, push the
 //      commit and then the tag. The tag push fires release.yml (npm, MCP
 //      Registry, GitHub release) and deploy-worker.yml.
@@ -114,7 +115,7 @@ const date = new Date().toISOString().slice(0, 10);
 const versionHeading = `## [${next}] — ${date}`;
 ok(`changelog: "## [Unreleased]" -> "${versionHeading}", fresh [Unreleased] above it`);
 
-console.log(`  ${current} -> ${next} in package.json, package-lock.json, server.json`);
+console.log(`  ${current} -> ${next} in package.json, package-lock.json, server.json, .cursor-plugin/plugin.json`);
 console.log(`  commit "release: v${next}", lightweight tag v${next}, push both`);
 if (dryRun) {
   console.log("dry run — nothing changed.");
@@ -138,10 +139,17 @@ const server = JSON.parse(readFileSync(serverPath, "utf8"));
 server.version = next;
 for (const pkg of server.packages ?? []) pkg.version = next;
 writeFileSync(serverPath, JSON.stringify(server, null, 2) + "\n");
+// The marketplace plugin manifest is read straight from the repository, not
+// from a published artifact, so unlike server.json nothing downstream
+// re-syncs it at publish time: it has to move in the release commit.
+const pluginPath = ".cursor-plugin/plugin.json";
+const plugin = JSON.parse(readFileSync(pluginPath, "utf8"));
+plugin.version = next;
+writeFileSync(pluginPath, JSON.stringify(plugin, null, 2) + "\n");
 ok(`version fields set to ${next}`);
 
 // ─── 5. commit, tag, push ────────────────────────────────────────────
-git("add", changelogPath, "package.json", "package-lock.json", serverPath);
+git("add", changelogPath, "package.json", "package-lock.json", serverPath, pluginPath);
 git("commit", "--quiet", "-m", `release: v${next}`);
 git("tag", "--no-sign", `v${next}`);
 ok(`committed and tagged v${next}`);

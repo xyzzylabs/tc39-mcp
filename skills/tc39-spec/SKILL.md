@@ -68,7 +68,6 @@ This marketplace plugin uses the **hosted** HTTP endpoint
 - `spec`: `"262"` (default) or `"402"`
 - `edition`: `"latest"` (current stable, es2026 today), `"main"` /
   `"draft"` / `"next"`, or a concrete `esYYYY` back to `es2016`
-- Historical `main` pins: pass `at: "<sha-prefix>"` where supported
 
 ## Invariants
 
