@@ -104,6 +104,34 @@ local subprocess — same MCP protocol, no install:
 
 Traffic is rate-limited to 30 req/min per IP.
 
+## Install as a Cursor / Grok Bot plugin
+
+This repo is packaged as a [Grok Build /
+Cursor plugin](https://docs.grok.com/build/agents-window/reference/plugins)
+(`.cursor-plugin/plugin.json` + root `mcp.json` +
+`skills/tc39-spec/`). The plugin uses the **hosted** HTTP MCP endpoint
+above (17 tools). Once listed in the marketplace you can install it from
+**Customize → Plugins**; until then, test locally:
+
+1. Copy or symlink this checkout to
+   `~/.cursor/plugins/local/tc39-mcp`
+2. Reload the window (or restart the app)
+3. Confirm the `tc39` MCP server and the `tc39-spec` skill appear under
+   Customize
+
+The skill carries usage guidance because Grok Bot does not expose MCP
+prompts. Privacy disclosures:
+[`docs/privacy.md`](docs/privacy.md) and the hosted
+[privacy policy](https://mcp.xyzzylabs.ai/tc39/privacy).
+
+> **Independent / unofficial** — not affiliated with Ecma International
+> or TC39. Same disclaimer as the rest of this project.
+
+Contributor note: keep the root `.mcp.json` pointed at local
+`npm run mcp` for working on the server itself. Marketplace /
+community discovery uses `mcp.json` (hosted HTTP). Do not merge those
+two configs — they serve different audiences.
+
 ## What it's good at
 
 - **Letting an agent reason about the spec without hallucinating.**
@@ -278,7 +306,8 @@ request metadata (IP for rate limiting, timestamps, request
 headers); it does not log request bodies, set cookies, or share
 data with third parties.
 
-Full policy: [mcp.xyzzylabs.ai/tc39/privacy](https://mcp.xyzzylabs.ai/tc39/privacy)
+Full policy (in-repo): [`docs/privacy.md`](docs/privacy.md) —
+hosted: [mcp.xyzzylabs.ai/tc39/privacy](https://mcp.xyzzylabs.ai/tc39/privacy)
 
 For privacy questions, open an issue with the `privacy` label on
 [GitHub](https://github.com/xyzzylabs/tc39-mcp/issues).

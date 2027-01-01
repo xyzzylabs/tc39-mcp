@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tc39": {
+      "type": "http",
+      "url": "https://mcp.xyzzylabs.ai/tc39/mcp"
+    }
+  }
+}

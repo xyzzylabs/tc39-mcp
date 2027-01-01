@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" fill="none" role="img" aria-label="tc39-mcp">
+  <!-- Solid plate; original mark — not a TC39 / Ecma logo -->
+  <rect width="192" height="192" rx="28" fill="#0F1C2E"/>
+  <rect x="18" y="18" width="156" height="156" rx="18" fill="#16263C" stroke="#2A4060" stroke-width="2"/>
+  <!-- Spec-sheet lines -->
+  <path d="M48 58h96M48 78h72M48 98h88M48 118h64" stroke="#7EB6FF" stroke-width="6" stroke-linecap="round" opacity="0.95"/>
+  <!-- Pin marker (SHA-pinned data) -->
+  <circle cx="136" cy="136" r="18" fill="#1E3A5F" stroke="#7EB6FF" stroke-width="4"/>
+  <circle cx="136" cy="136" r="6" fill="#F4C15D"/>
+</svg>

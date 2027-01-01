@@ -29,6 +29,19 @@ To see which SHA a given published version is pinned to:
 
 ## [Unreleased]
 
+### Added
+
+- **Cursor / Grok Bot marketplace plugin packaging.** Root `mcp.json`
+  points at the hosted Streamable HTTP endpoint; `.cursor-plugin/plugin.json`
+  + `assets/logo.svg` + `skills/tc39-spec/SKILL.md` make the repo
+  installable as a plugin. Developer `.mcp.json` stays as local stdio
+  (`npm run mcp`) for contributors.
+
+### Changed
+
+- **`server.json` version** brought in line with the current npm
+  release (`0.6.7`).
+
 ## [0.6.4] — 2026-10-07
 
 ### Fixed
