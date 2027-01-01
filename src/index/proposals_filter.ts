@@ -20,7 +20,7 @@ export interface ProposalFilters {
   /** Spec the proposal targets: `"262"` or `"402"`. */
   spec?: string;
   /** Exact stage match (`"0"`–`"3"`, `"finished"`, `"inactive"`), or
-   *  `"active"` for stages 2, 2.7 and 3 together. */
+   *  `"active"` for stages 2, 2.7 and 3 together. `"4"` means `"finished"`. */
   stage?: string;
   /** Case-insensitive substring over the champion list. */
   champion?: string;
@@ -45,10 +45,11 @@ export function filterProposals<T extends FilterableProposal>(
 
   let matches = proposals;
   if (filters.spec) matches = matches.filter((p) => p.spec === filters.spec);
-  if (filters.stage === "active") {
+  const stage = filters.stage === "4" ? "finished" : filters.stage;
+  if (stage === "active") {
     matches = matches.filter((p) => ACTIVE_STAGES.has(p.stage));
-  } else if (filters.stage) {
-    matches = matches.filter((p) => p.stage === filters.stage);
+  } else if (stage) {
+    matches = matches.filter((p) => p.stage === stage);
   }
   if (champion) {
     matches = matches.filter((p) =>

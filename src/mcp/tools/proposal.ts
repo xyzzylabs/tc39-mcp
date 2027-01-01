@@ -81,7 +81,7 @@ export const proposalListSchema = {
     .string()
     .optional()
     .describe(
-      "Filter to one stage: '0', '1', '2', '2.7', '3', 'finished', 'inactive', or 'active' (stages 2, 2.7 and 3 together).",
+      "Filter to one stage: '0', '1', '2', '2.7', '3', 'finished' (or '4'), 'inactive', or 'active' (stages 2, 2.7 and 3 together).",
     ),
   champion: z
     .string()

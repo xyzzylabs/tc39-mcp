@@ -14,7 +14,8 @@ export interface ProposalMeetingNote {
 }
 
 export interface ProposalEntry {
-  /** Markdown link slug — the canonical id. */
+  /** Markdown link slug — the canonical id. Derived from the name for the
+   *  few rows whose source gives no slug of their own. */
   slug: string;
   /** Human-readable name from the link text. */
   name: string;
@@ -45,13 +46,14 @@ export interface ProposalEntry {
 
 /** Build slug → url map from the link references at the bottom of a
  *  markdown file. Each line looks like `[slug]: <URL>` (URL may be
- *  bare or wrapped in `<>`). */
+ *  bare or wrapped in `<>`). Keys are lowercased: markdown matches
+ *  reference labels case-insensitively, and the source relies on it. */
 export function buildSlugMap(text: string): Map<string, string> {
   const out = new Map<string, string>();
   for (const line of text.split("\n")) {
     const m = /^\s*\[([^\]]+)\]:\s*<?([^\s>]+)>?/.exec(line);
     if (!m) continue;
-    out.set(m[1]!, m[2]!);
+    out.set(m[1]!.toLowerCase(), m[2]!);
   }
   return out;
 }
@@ -82,6 +84,23 @@ function unlink(cell: string): string {
   return cell.replace(/\[([^\]]+)\](?:\[[^\]]*\]|\([^)]*\))/g, "$1");
 }
 
+/** Name and slug from a proposal cell. Almost every row is
+ *  `[Name][slug]`; the source also has `[Name] [slug]`, `[Name][]` and
+ *  plain text for proposals without a repository. */
+export function parseProposalCell(cell: string): { name: string; slug: string } | null {
+  const link = /\[([^\]]+)\]\s*\[([^\]]*)\]/.exec(cell);
+  const name = link ? link[1]!.trim() : cellText(unlink(cell));
+  if (!name) return null;
+  return { name, slug: link?.[2] || slugify(name) };
+}
+
+function slugify(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 /** Parse a "Meeting Notes" cell: `<br />`-separated items, each either
  *  `-[2025-09][ref]` or, before the notes are published, a bare `-2025-09`.
  *  An item can link further days of the same meeting (`[2020-11][a] [[2]][b]`);
@@ -95,7 +114,7 @@ export function parseMeetingNotes(
     const date = /\d{4}-\d{2}(?:-\d{2})?/.exec(cellText(unlink(item)))?.[0];
     if (!date) continue;
     const urls = [...item.matchAll(/\]\[([^\]]+)\]/g)]
-      .map((m) => slugs.get(m[1]!))
+      .map((m) => slugs.get(m[1]!.toLowerCase()))
       .filter((url) => url !== undefined);
     if (urls.length === 0) out.push({ date });
     for (const url of urls) out.push({ date, url });
@@ -156,12 +175,9 @@ export function parseProposalsMarkdown(
       }
       const cells = line.split("|").slice(1, -1).map((s) => s);
       if (cells.length < 3) continue;
-      const proposalCell = cells[0]!.trim();
-      // Match the first `[Name][slug]` reference link in the proposal cell.
-      const linkMatch = /\[([^\]]+)\]\[([^\]]+)\]/.exec(proposalCell);
-      if (!linkMatch) continue;
-      const name = linkMatch[1]!.trim();
-      const slug = linkMatch[2]!;
+      const parsed = parseProposalCell(cells[0]!);
+      if (!parsed) continue;
+      const { name, slug } = parsed;
       const entry: ProposalEntry = {
         slug,
         name,
@@ -171,7 +187,8 @@ export function parseProposalsMarkdown(
         champions: [],
         source_file: sourceFile,
       };
-      const url = slugs.get(slug);
+      // `[Name][]` defines its link under the name, not the derived slug.
+      const url = slugs.get(slug.toLowerCase()) ?? slugs.get(name.toLowerCase());
       if (url) entry.url = url;
       // Map remaining columns.
       for (let c = 1; c < cells.length && c < columns.length; c++) {

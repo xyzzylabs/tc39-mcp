@@ -158,7 +158,7 @@ export const PROMPT_DEFS: readonly PromptDef[] = [
       },
       {
         name: "stage",
-        description: "Optional stage filter for list: 0|1|2|2.7|3|finished|inactive|active",
+        description: "Optional stage filter for list: 0|1|2|2.7|3|finished (or 4)|inactive|active",
         required: false,
       },
     ],

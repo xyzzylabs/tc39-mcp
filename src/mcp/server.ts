@@ -364,7 +364,7 @@ server.registerTool(
   {
     title: "List TC39 proposals",
     description:
-      "List TC39 proposals from a parsed proposals index sourced via the loader chain (local cache → hosted Worker → bundled fallback); the index is fetched on first use and cached locally. Filter by `stage` ('0'|'1'|'2'|'2.7'|'3'|'finished'|'inactive', or 'active' for stages 2, 2.7 and 3 together), `champion` (substring), or `contains` (name/slug substring). Returns lightweight rows; follow up with `proposal.get` for meeting notes. No auth, no subprocess.",
+      "List TC39 proposals from a parsed proposals index sourced via the loader chain (local cache → hosted Worker → bundled fallback); the index is fetched on first use and cached locally. Filter by `stage` ('0'|'1'|'2'|'2.7'|'3'|'finished' (or '4')|'inactive', or 'active' for stages 2, 2.7 and 3 together), `champion` (substring), or `contains` (name/slug substring). Returns lightweight rows; follow up with `proposal.get` for meeting notes. No auth, no subprocess.",
     inputSchema: proposalListSchema,
     annotations: { readOnlyHint: true },
   },

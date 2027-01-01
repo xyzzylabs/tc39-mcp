@@ -31,6 +31,11 @@ describe("filterProposals", () => {
     expect(slugs(filterProposals(ALL, { stage: "3" }))).toEqual(["temporal", "decorators"]);
   });
 
+  it("accepts stage 4 as another name for finished", () => {
+    const ps = [P({ slug: "done", stage: "finished" }), P({ slug: "x", stage: "3" })];
+    expect(slugs(filterProposals(ps, { stage: "4" }))).toEqual(["done"]);
+  });
+
   it("expands `active` to stages 2, 2.7 and 3", () => {
     const every = ["0", "1", "2", "2.7", "3", "finished", "inactive"].map((stage) =>
       P({ slug: stage, stage }),

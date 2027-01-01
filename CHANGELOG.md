@@ -53,6 +53,11 @@ To see which SHA a given published version is pinned to:
 - **`proposal.list` with `stage: "active"` returned nothing.** It was
   compared literally against each row's stage, and no row is labeled
   `active`. It now selects stages 2, 2.7 and 3, as documented.
+- **`proposal.list` accepts `stage: "4"`** as another name for
+  `finished`. It used to match nothing.
+- **Five proposals were missing from the index** because their rows don't
+  use the usual `[Name][slug]` link, e.g. Stable Formatting. Rows without
+  a slug of their own get one derived from the name.
 
 ## [0.6.4] — 2026-10-07
 

@@ -131,7 +131,7 @@ const TOOL_REGISTRY: {
   {
     name: "proposal.list",
     description:
-      "List TC39 proposals from the static index (tc39/proposals). Filter by spec ('262'|'402'), stage ('0'|'1'|'2'|'2.7'|'3'|'finished'|'inactive', or 'active' for stages 2, 2.7 and 3 together), champion (substring), or contains (name/slug substring). Rows omit meeting notes; proposal.get returns them.",
+      "List TC39 proposals from the static index (tc39/proposals). Filter by spec ('262'|'402'), stage ('0'|'1'|'2'|'2.7'|'3'|'finished' (or '4')|'inactive', or 'active' for stages 2, 2.7 and 3 together), champion (substring), or contains (name/slug substring). Rows omit meeting notes; proposal.get returns them.",
     inputSchema: {
       type: "object",
       properties: {

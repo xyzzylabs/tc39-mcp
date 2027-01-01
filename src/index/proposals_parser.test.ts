@@ -3,6 +3,7 @@ import {
   buildSlugMap,
   cellText,
   parseMeetingNotes,
+  parseProposalCell,
   parseProposalsMarkdown,
   splitPeople,
 } from "./proposals_parser.js";
@@ -224,5 +225,31 @@ describe("parseProposalsMarkdown — stage-specific columns", () => {
     const [row] = parseProposalsMarkdown(text, "inactive.md", "inactive", "262");
     expect(row!.rationale).toBe("Subsumed: see Array#at and X, now `y()`");
     expect(row!.champions).toEqual(["A"]);
+  });
+});
+
+describe("parseProposalCell", () => {
+  it.each([
+    [" [Temporal][temporal] ", { name: "Temporal", slug: "temporal" }],
+    ["[Stable Formatting] [stable-formatting]", { name: "Stable Formatting", slug: "stable-formatting" }],
+    ["[Fix 9.2.3 Algorithm][]", { name: "Fix 9.2.3 Algorithm", slug: "fix-9-2-3-algorithm" }],
+    ["Annex B — HTML Handlers", { name: "Annex B — HTML Handlers", slug: "annex-b-html-handlers" }],
+  ])("parses %s", (cell, expected) => {
+    expect(parseProposalCell(cell)).toEqual(expected);
+  });
+
+  it("returns null for an empty cell", () => {
+    expect(parseProposalCell("  ")).toBeNull();
+  });
+
+  it("resolves a `[Name][]` link whose definition differs in case", () => {
+    const text = `
+| Proposal | Author | Champion |
+| --- | --- | --- |
+| [Fix Algorithm][] | A | B |
+
+[fix algorithm]: https://example.com/fix
+`;
+    expect(parseProposalsMarkdown(text, "x.md", "0", "402")[0]!.url).toBe("https://example.com/fix");
   });
 });
