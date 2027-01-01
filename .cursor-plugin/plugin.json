@@ -1,7 +1,7 @@
 {
   "name": "tc39-mcp",
   "displayName": "TC39 Specs (unofficial)",
-  "version": "0.6.7",
+  "version": "0.7.0",
   "description": "Unofficial read-only MCP access to the TC39 specs (ECMA-262 + ECMA-402): SHA-pinned clauses, AOID-aware search, cross-references, edition diffs, test262, and proposals. Not affiliated with Ecma International or TC39.",
   "author": {
     "name": "Sergey Rubanov",

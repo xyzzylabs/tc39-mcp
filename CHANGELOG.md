@@ -29,6 +29,8 @@ To see which SHA a given published version is pinned to:
 
 ## [Unreleased]
 
+## [0.7.0] — 2027-01-01
+
 ### Added
 
 - **Cursor / Grok Bot marketplace plugin packaging.** Root `mcp.json`
